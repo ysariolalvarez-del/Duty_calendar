@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navy Duty Calendar</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#0d1117;
+    color:white;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+.container{
+    max-width:700px;
+    width:100%;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+button{
+    background:#1f6feb;
+    color:white;
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#388bfd;
+}
+
+.calendar{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:8px;
+}
+
+.day-name{
+    text-align:center;
+    font-weight:bold;
+}
+
+.day{
+    aspect-ratio:1;
+    border-radius:10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#161b22;
+}
+
+.empty{
+    background:none;
+}
+
+.today{
+    border:3px solid gold;
+}
+
+.duty{
+    background:#d32f2f;
+    font-weight:bold;
+}
+
+.today.duty{
+    border:3px solid gold;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="header">
+<button onclick="changeMonth(-1)">◀</button>
+<h2 id="monthYear"></h2>
+<button onclick="changeMonth(1)">▶</button>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+</div>
+
+<script>
+
+const dutyStart = new Date(2026,6,21); // July 21 2026
+
+let current = new Date();
+
+const calendar = document.getElementById("calendar");
+
+const weekdays=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function render(){
+
+calendar.innerHTML="";
+
+document.getElementById("monthYear").textContent=
+current.toLocaleString('default',{month:'long',year:'numeric'});
+
+weekdays.forEach(day=>{
+let d=document.createElement("div");
+d.className="day-name";
+d.innerText=day;
+calendar.appendChild(d);
+});
+
+const first=new Date(current.getFullYear(),current.getMonth(),1);
+
+const last=new Date(current.getFullYear(),current.getMonth()+1,0);
+
+for(let i=0;i<first.getDay();i++){
+let e=document.createElement("div");
+e.className="day empty";
+calendar.appendChild(e);
+}
+
+for(let day=1;day<=last.getDate();day++){
+
+const date=new Date(current.getFullYear(),current.getMonth(),day);
+
+let cell=document.createElement("div");
+
+cell.className="day";
+
+cell.innerHTML=day;
+
+const diff=Math.floor((date-dutyStart)/(1000*60*60*24));
+
+if(diff>=0 && diff%3===0){
+cell.classList.add("duty");
+}
+
+const today=new Date();
+
+if(
+date.getDate()==today.getDate() &&
+date.getMonth()==today.getMonth() &&
+date.getFullYear()==today.getFullYear()
+){
+cell.classList.add("today");
+}
+
+calendar.appendChild(cell);
+
+}
+
+}
+
+function changeMonth(n){
+current.setMonth(current.getMonth()+n);
+render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
